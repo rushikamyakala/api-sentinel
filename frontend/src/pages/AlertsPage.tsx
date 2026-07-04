@@ -4,6 +4,7 @@ import type { Alert } from '../types'
 import { severityColor } from '../utils'
 import toast from 'react-hot-toast'
 import { formatDistanceToNow } from 'date-fns'
+import { connectMonitoringSocket, disconnectMonitoringSocket } from '../api/socket'
 
 const statusColors: Record<string,string> = {
   OPEN: 'text-red-400 bg-red-900/30',
@@ -25,11 +26,13 @@ export default function AlertsPage() {
   useEffect(() => {
   load()
 
-  const t = setInterval(() => {
+  connectMonitoringSocket(() => {
     load()
-  }, 5000)
+  })
 
-  return () => clearInterval(t)
+  return () => {
+    disconnectMonitoringSocket()
+  }
 }, [])
 
   const ack = async (id: number) => {

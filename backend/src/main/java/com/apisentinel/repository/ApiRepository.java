@@ -8,12 +8,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ApiRepository extends JpaRepository<Api, Long> {
+public interface ApiRepository extends JpaRepository<Api, Long>, JpaSpecificationExecutor<Api>  {
 
     List<Api> findByUserIdAndIsActiveTrue(Long userId);
 
@@ -45,4 +46,6 @@ public interface ApiRepository extends JpaRepository<Api, Long> {
 
     @Query("SELECT a FROM Api a WHERE a.user.id = :userId AND a.lastStatus = 'DOWN' ORDER BY a.lastCheckedAt DESC")
     List<Api> findTopFailedApis(@Param("userId") Long userId, Pageable pageable);
+    @Query("SELECT a FROM Api a WHERE a.user.email = :email")
+List<Api> findByUserEmail(@Param("email") String email);
 }

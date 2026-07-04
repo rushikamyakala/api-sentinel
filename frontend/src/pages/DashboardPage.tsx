@@ -27,7 +27,7 @@ export default function DashboardPage() {
   load()
 
   connectMonitoringSocket(() => {
-    console.log('📡 Monitoring update received')
+    console.log("📡 Live monitoring update received")
     load()
   })
 

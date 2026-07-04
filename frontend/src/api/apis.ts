@@ -1,5 +1,6 @@
 import { client } from './client'
 import type { ApiResult, Api, Page } from '../types'
+
 export interface CreateApiPayload {
   name: string; url: string; method: string; timeoutMs: number
   checkIntervalMs: number; expectedStatusCode: number; description?: string
@@ -7,7 +8,16 @@ export interface CreateApiPayload {
   requestBody?: string; environmentId?: number; tagIds?: number[]
 }
 export const apisApi = {
-  getAll: (page = 0, size = 20) => client.get<ApiResult<Page<Api>>>(`/apis?page=${page}&size=${size}`),
+  getAll: (
+  page = 0,
+  size = 20,
+  name = '',
+  status = '',
+  method = ''
+) =>
+  client.get<ApiResult<Page<Api>>>(
+    `/apis?page=${page}&size=${size}&name=${name}&status=${status}&method=${method}`
+  ),
   getById: (id: number) => client.get<ApiResult<Api>>(`/apis/${id}`),
   create: (payload: CreateApiPayload) => client.post<ApiResult<Api>>('/apis', payload),
   update: (id: number, payload: CreateApiPayload) => client.put<ApiResult<Api>>(`/apis/${id}`, payload),

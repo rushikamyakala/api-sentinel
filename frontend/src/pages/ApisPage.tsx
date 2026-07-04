@@ -5,6 +5,8 @@ import type { Api } from '../types'
 import { statusBadgeClass, formatMs, formatUptime } from '../utils'
 import toast from 'react-hot-toast'
 import ApiFormModal from '../components/apis/ApiFormModal'
+import { connectMonitoringSocket, disconnectMonitoringSocket } from '../api/socket'
+import { reportsApi } from '../api/reports'
 
 export default function ApisPage() {
   const [apis, setApis] = useState<Api[]>([])
@@ -14,7 +16,13 @@ export default function ApisPage() {
 
   const load = async () => {
     try {
-      const res = await apisApi.getAll(0, 100)
+      const res = await apisApi.getAll(
+  0,
+  100,
+  search,
+  statusFilter,
+  methodFilter
+)
       setApis(res.data.data.content)
     } catch { toast.error('Failed to load APIs') }
     finally { setLoading(false) }
@@ -23,12 +31,19 @@ export default function ApisPage() {
   useEffect(() => {
   load()
 
-  const t = setInterval(() => {
+  connectMonitoringSocket(() => {
+    console.log("📡 API list updated")
     load()
-  }, 5000)
+  })
 
-  return () => clearInterval(t)
+  return () => {
+    disconnectMonitoringSocket()
+  }
 }, [])
+
+const [search, setSearch] = useState('')
+const [statusFilter, setStatusFilter] = useState('')
+const [methodFilter, setMethodFilter] = useState('')
 
   const handleDelete = async (id: number, name: string) => {
     if (!confirm(`Delete "${name}"? This cannot be undone.`)) return
@@ -43,15 +58,111 @@ export default function ApisPage() {
       load()
     } catch { toast.error('Action failed') }
   }
+const downloadPdf = async () => {
 
+  const response = await reportsApi.exportPdf()
+
+  const url = window.URL.createObjectURL(
+    new Blob([response.data])
+  )
+
+  const link = document.createElement('a')
+
+  link.href = url
+
+  link.setAttribute('download', 'api-report.pdf')
+
+  document.body.appendChild(link)
+
+  link.click()
+
+  link.remove()
+
+}
+
+const downloadCsv = async () => {
+
+  const response = await reportsApi.exportCsv()
+
+  const url = window.URL.createObjectURL(
+    new Blob([response.data])
+  )
+
+  const link = document.createElement('a')
+
+  link.href = url
+
+  link.setAttribute('download', 'api-report.csv')
+
+  document.body.appendChild(link)
+
+  link.click()
+
+  link.remove()
+
+}
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold text-white">API Management</h2>
+        <button
+    onClick={downloadPdf}
+    className="btn-secondary"
+>
+    📄 Export PDF
+</button>
+<button
+    onClick={downloadCsv}
+    className="btn-secondary"
+>
+    📊 Export CSV
+</button>
         <button onClick={() => { setEditApi(null); setShowModal(true) }} className="btn-primary">
           + Add API
         </button>
       </div>
+      <div className="card flex flex-wrap gap-4 items-center">
+
+  <input
+    type="text"
+    placeholder="🔍 Search API..."
+    value={search}
+    onChange={(e) => setSearch(e.target.value)}
+    className="input flex-1 min-w-[220px]"
+  />
+
+  <select
+    value={statusFilter}
+    onChange={(e) => setStatusFilter(e.target.value)}
+    className="input w-44"
+  >
+    <option value="">All Status</option>
+    <option value="HEALTHY">Healthy</option>
+    <option value="DOWN">Down</option>
+    <option value="PAUSED">Paused</option>
+    <option value="UNKNOWN">Unknown</option>
+  </select>
+
+  <select
+    value={methodFilter}
+    onChange={(e) => setMethodFilter(e.target.value)}
+    className="input w-44"
+  >
+    <option value="">All Methods</option>
+    <option value="GET">GET</option>
+    <option value="POST">POST</option>
+    <option value="PUT">PUT</option>
+    <option value="DELETE">DELETE</option>
+  </select>
+
+  <button
+    onClick={load}
+    className="btn-primary"
+  >
+    Search
+  </button>
+
+</div>
 
       {loading ? (
         <div className="text-gray-400 py-12 text-center">Loading...</div>

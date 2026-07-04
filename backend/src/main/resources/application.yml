@@ -3,9 +3,9 @@ spring:
     name: api-sentinel
 
   datasource:
-    url: jdbc:postgresql://ep-morning-smoke-ahdovm9m.c-3.us-east-1.aws.neon.tech:5432/neondb?sslmode=require
-    username: neondb_owner
-    password: npg_gFG38EaOUItR
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
     driver-class-name: org.postgresql.Driver
     hikari:
       minimum-idle: 5
@@ -33,32 +33,20 @@ spring:
     locations: classpath:db/migration
     baseline-on-migrate: true
 
-  #data:
-    #redis:
-      #host: ${REDIS_HOST:localhost}
-      #port: ${REDIS_PORT:6379}
-      #password: ${REDIS_PASSWORD:}
-      #: 2000ms
-      #lettuce:
-        #pool:
-          #max-active: 10
-          #max-idle: 5
-          #min-idle: 1
-
   cache:
     type: simple
     redis:
       time-to-live: 300000
 
-    security:
+  security:
     user:
       name: admin
 
   mail:
     host: smtp.gmail.com
     port: 587
-    username: rushikamyakalagmail.com
-    password: 12345678
+    username: ${MAIL_USERNAME}
+    password: ${MAIL_PASSWORD}
     properties:
       mail:
         smtp:
@@ -66,29 +54,24 @@ spring:
           starttls:
             enable: true
 
-# JWT Configuration
 app:
   jwt:
-    secret: ${JWT_SECRET:404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970}
+    secret: ${JWT_SECRET}
     expiration: ${JWT_EXPIRATION:86400000}
     refresh-expiration: ${JWT_REFRESH_EXPIRATION:604800000}
 
-  # Monitoring Configuration
   monitoring:
     thread-pool-size: ${MONITOR_THREADS:20}
     scheduler-interval: ${MONITOR_INTERVAL:30000}
     default-timeout: ${MONITOR_TIMEOUT:10000}
     retry-count: ${MONITOR_RETRY:3}
 
-  # Rate Limiting
   rate-limit:
     requests-per-minute: ${RATE_LIMIT:60}
 
-  # CORS
   cors:
     allowed-origins: ${CORS_ORIGINS:http://localhost:3000,http://localhost:80}
 
-# Actuator
 management:
   endpoints:
     web:
@@ -108,28 +91,28 @@ management:
       export:
         enabled: true
 
-# SpringDoc OpenAPI
 springdoc:
   api-docs:
     path: /api-docs
+
   swagger-ui:
     path: /swagger-ui.html
     operationsSorter: method
+
   info:
     title: API Sentinel
     description: Production Grade API Monitoring & Failure Analytics Platform
     version: 1.0.0
-    
-# Logging
+
 logging:
   level:
     com.apisentinel: ${LOG_LEVEL:INFO}
     org.springframework.security: WARN
     org.hibernate.SQL: WARN
+
   pattern:
     console: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{requestId}] %logger{36} - %msg%n"
     file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level [%X{requestId}] %logger{36} - %msg%n"
+
   file:
     name: logs/api-sentinel.log
-    max-size: 100MB
-    max-history: 30

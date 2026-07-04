@@ -14,6 +14,7 @@ import com.apisentinel.repository.ApiRepository;
 import com.apisentinel.repository.ApiTagRepository;
 import com.apisentinel.repository.EnvironmentRepository;
 import com.apisentinel.repository.UserRepository;
+import com.apisentinel.repository.specification.ApiSpecification;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -25,6 +26,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.apisentinel.repository.specification.ApiSpecification;
 
 import java.util.HashSet;
 import java.util.List;
@@ -153,10 +155,22 @@ public class ApiService {
     }
 
     @Transactional(readOnly = true)
-    public Page<ApiResponse> getApis(Pageable pageable) {
-        Long userId = getCurrentUser().getId();
-        return apiRepository.findByUserId(userId, pageable).map(this::toResponse);
-    }
+public Page<ApiResponse> getApis(
+        String name,
+        String status,
+        String method,
+        Pageable pageable) {
+
+    Long userId = getCurrentUser().getId();
+
+    return apiRepository.findAll(
+            ApiSpecification.filter(name, status, method)
+                    .and((root, query, cb) ->
+                            cb.equal(root.get("user").get("id"), userId)
+                    ),
+            pageable
+    ).map(this::toResponse);
+}
 
     @Transactional(readOnly = true)
     public List<ApiResponse> getAllActiveApis() {

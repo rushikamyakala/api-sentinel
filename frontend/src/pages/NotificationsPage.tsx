@@ -3,6 +3,7 @@ import { notificationsApi } from '../api/notifications'
 import type { Notification } from '../types'
 import toast from 'react-hot-toast'
 import { formatDistanceToNow } from 'date-fns'
+import { connectMonitoringSocket, disconnectMonitoringSocket } from '../api/socket'
 
 const typeIcons: Record<string,string> = {
   API_DOWN: '🔴', API_RECOVERED: '✅', HIGH_LATENCY: '⚡', TIMEOUT: '⏱️', DEFAULT: '🔔'
@@ -23,14 +24,16 @@ export default function NotificationsPage() {
     catch { toast.error('Failed to mark as read') }
   }
 
-  useEffect(() => {
+ useEffect(() => {
   load()
 
-  const t = setInterval(() => {
+  connectMonitoringSocket(() => {
     load()
-  }, 5000)
+  })
 
-  return () => clearInterval(t)
+  return () => {
+    disconnectMonitoringSocket()
+  }
 }, [])
 
   const unread = notifications.filter(n => !n.isRead).length

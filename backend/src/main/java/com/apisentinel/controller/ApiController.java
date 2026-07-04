@@ -53,11 +53,19 @@ public class ApiController {
     }
 
     @GetMapping
-    @Operation(summary = "Get all APIs (paginated)")
-    public ResponseEntity<ApiResult<Page<ApiResponse>>> getAll(
-            @PageableDefault(size = 20) Pageable pageable) {
-        return ResponseEntity.ok(ApiResult.success(apiService.getApis(pageable)));
-    }
+@Operation(summary = "Get all APIs with search and filters")
+public ResponseEntity<ApiResult<Page<ApiResponse>>> getAll(
+        @RequestParam(required = false) String name,
+        @RequestParam(required = false) String status,
+        @RequestParam(required = false) String method,
+        @PageableDefault(size = 20) Pageable pageable) {
+
+    return ResponseEntity.ok(
+            ApiResult.success(
+                    apiService.getApis(name, status, method, pageable)
+            )
+    );
+}
 
     @GetMapping("/active")
     @Operation(summary = "Get all active APIs")
