@@ -63,64 +63,44 @@ export default function LoginPage() {
           <h2 className="text-xl font-semibold text-white mb-6">{isRegister ? 'Create Account' : 'Sign In'}</h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             {isRegister && (
-              <div>
-  <label className="block text-sm text-gray-400 mb-1">Password</label>
-
-  <div className="relative">
+  <div>
+    <label className="block text-sm text-gray-400 mb-1">
+      Username
+    </label>
 
     <input
-      className="input w-full pr-10"
-      type={showPassword ? "text" : "password"}
-      value={password}
-      onChange={(e) => setPassword(e.target.value)}
-      placeholder={
-        isRegister
-          ? "Min 8 chars, upper+lower+digit+symbol"
-          : "••••••••"
-      }
+      className="input w-full"
+      value={username}
+      onChange={(e) => setUsername(e.target.value)}
+      placeholder="johndoe"
       required
+      minLength={3}
     />
-
-    <button
-      type="button"
-      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
-      onClick={() => setShowPassword(!showPassword)}
-    >
-      {showPassword ? <EyeOff size={20}/> : <Eye size={20}/>}
-    </button>
-
   </div>
+)}
+{isRegister && (
+  <div className="text-xs text-gray-400 mt-2 space-y-1">
+    <p className={password.length >= 8 ? "text-green-500" : ""}>
+      ✓ Minimum 8 characters
+    </p>
 
-  {/* 👇 ADD THE PASSWORD REQUIREMENTS HERE */}
+    <p className={/[A-Z]/.test(password) ? "text-green-500" : ""}>
+      ✓ One uppercase letter
+    </p>
 
-  {isRegister && (
-    <div className="text-xs text-gray-400 mt-2 space-y-1">
+    <p className={/[a-z]/.test(password) ? "text-green-500" : ""}>
+      ✓ One lowercase letter
+    </p>
 
-      <p className={password.length >= 8 ? "text-green-500" : ""}>
-        ✓ Minimum 8 characters
-      </p>
+    <p className={/\d/.test(password) ? "text-green-500" : ""}>
+      ✓ One number
+    </p>
 
-      <p className={/[A-Z]/.test(password) ? "text-green-500" : ""}>
-        ✓ One uppercase letter
-      </p>
-
-      <p className={/[a-z]/.test(password) ? "text-green-500" : ""}>
-        ✓ One lowercase letter
-      </p>
-
-      <p className={/\d/.test(password) ? "text-green-500" : ""}>
-        ✓ One number
-      </p>
-
-      <p className={/[@$!%*?&]/.test(password) ? "text-green-500" : ""}>
-        ✓ One special character
-      </p>
-
-    </div>
-  )}
-
-</div>
-            )}
+    <p className={/[@$!%*?&]/.test(password) ? "text-green-500" : ""}>
+      ✓ One special character
+    </p>
+  </div>
+)}
             <div>
               <label className="block text-sm text-gray-400 mb-1">Email</label>
               <input className="input w-full" type="email" value={email}
