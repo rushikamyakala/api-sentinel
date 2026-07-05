@@ -3,10 +3,12 @@ import { useNavigate } from 'react-router-dom'
 import { authApi } from '../api/auth'
 import { useAuthStore } from '../store/authStore'
 import toast from 'react-hot-toast'
+import { Eye, EyeOff } from "lucide-react";
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false)
   const [isRegister, setIsRegister] = useState(false)
   const [username, setUsername] = useState('')
@@ -18,18 +20,33 @@ export default function LoginPage() {
     setLoading(true)
     try {
       if (isRegister) {
-        const { data } = await authApi.register({ username, email, password })
-        login(data.data.user, data.data.accessToken, data.data.refreshToken)
-        toast.success('Account created!')
-      } else {
+  await authApi.register({ username, email, password })
+
+  toast.success("Account created! Please sign in.")
+
+  setIsRegister(false)
+  setPassword("")
+  return
+}else {
         const { data } = await authApi.login(email, password)
         login(data.data.user, data.data.accessToken, data.data.refreshToken)
         toast.success(`Welcome back, ${data.data.user.username}!`)
       }
       navigate('/dashboard')
     } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Authentication failed')
-    } finally {
+  console.log(err.response?.data);
+
+  const data = err.response?.data;
+
+  const message =
+    data?.errors?.password ||
+    data?.errors?.email ||
+    data?.errors?.username ||
+    data?.message ||
+    "Authentication failed";
+
+  toast.error(message);
+} finally {
       setLoading(false)
     }
   }
@@ -47,10 +64,62 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {isRegister && (
               <div>
-                <label className="block text-sm text-gray-400 mb-1">Username</label>
-                <input className="input w-full" value={username} onChange={e => setUsername(e.target.value)}
-                  placeholder="johndoe" required minLength={3} />
-              </div>
+  <label className="block text-sm text-gray-400 mb-1">Password</label>
+
+  <div className="relative">
+
+    <input
+      className="input w-full pr-10"
+      type={showPassword ? "text" : "password"}
+      value={password}
+      onChange={(e) => setPassword(e.target.value)}
+      placeholder={
+        isRegister
+          ? "Min 8 chars, upper+lower+digit+symbol"
+          : "••••••••"
+      }
+      required
+    />
+
+    <button
+      type="button"
+      className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+      onClick={() => setShowPassword(!showPassword)}
+    >
+      {showPassword ? <EyeOff size={20}/> : <Eye size={20}/>}
+    </button>
+
+  </div>
+
+  {/* 👇 ADD THE PASSWORD REQUIREMENTS HERE */}
+
+  {isRegister && (
+    <div className="text-xs text-gray-400 mt-2 space-y-1">
+
+      <p className={password.length >= 8 ? "text-green-500" : ""}>
+        ✓ Minimum 8 characters
+      </p>
+
+      <p className={/[A-Z]/.test(password) ? "text-green-500" : ""}>
+        ✓ One uppercase letter
+      </p>
+
+      <p className={/[a-z]/.test(password) ? "text-green-500" : ""}>
+        ✓ One lowercase letter
+      </p>
+
+      <p className={/\d/.test(password) ? "text-green-500" : ""}>
+        ✓ One number
+      </p>
+
+      <p className={/[@$!%*?&]/.test(password) ? "text-green-500" : ""}>
+        ✓ One special character
+      </p>
+
+    </div>
+  )}
+
+</div>
             )}
             <div>
               <label className="block text-sm text-gray-400 mb-1">Email</label>
@@ -59,12 +128,54 @@ export default function LoginPage() {
             </div>
             <div>
               <label className="block text-sm text-gray-400 mb-1">Password</label>
-              <input className="input w-full" type="password" value={password}
-                onChange={e => setPassword(e.target.value)}
-                placeholder={isRegister ? 'Min 8 chars, upper+lower+digit+symbol' : '••••••••'} required />
+              <div className="relative">
+
+<input
+className="input w-full pr-10"
+type={showPassword ? "text" : "password"}
+value={password}
+onChange={(e) => setPassword(e.target.value)}
+placeholder={
+isRegister
+? "Min 8 chars, upper+lower+digit+symbol"
+: "••••••••"
+}
+required
+/>
+
+<button
+type="button"
+className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+onClick={() => setShowPassword(!showPassword)}
+>
+
+{showPassword ? <EyeOff size={20}/> : <Eye size={20}/>}
+
+</button>
+
+</div>
             </div>
-            <button className="btn-primary w-full py-2.5" disabled={loading}>
-              {loading ? 'Please wait...' : isRegister ? 'Create Account' : 'Sign In'}
+            <button
+className="btn-primary w-full py-2.5"
+disabled={
+loading ||
+
+(isRegister && (
+
+username.length < 3 ||
+
+password.length < 8 ||
+
+!/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).+$/.test(password)
+
+))
+}
+>
+              {
+loading
+? (isRegister ? "Creating Account..." : "Signing In...")
+: (isRegister ? "Create Account" : "Sign In")
+}
             </button>
           </form>
           {!isRegister && (
